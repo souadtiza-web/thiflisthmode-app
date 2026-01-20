@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Thiflisth Pro</title>
+
+<style>
+:root{
+ --primary:#0077b6;
+ --green:#06d6a0;
+ --red:#ef476f;
+ --bg:#f8f9fa;
+}
+body{
+ font-family:sans-serif;
+ background:var(--bg);
+ margin:0;
+ padding-top:110px;
+}
+.top{
+ position:fixed;
+ top:0;
+ width:100%;
+ background:var(--primary);
+ color:white;
+ padding:12px;
+ text-align:center;
+ z-index:1000;
+}
+.total-line{
+ font-size:1.1rem;
+ font-weight:bold;
+}
+.bar{
+ height:12px;
+ background:#ddd;
+ border-radius:10px;
+ margin-top:8px;
+ overflow:hidden;
+}
+.bar-fill{
+ height:100%;
+ width:0%;
+ background:linear-gradient(90deg,var(--green),var(--red));
+ transition:width .3s;
+}
+.container{padding:10px}
+.card{
+ background:white;
+ border-radius:12px;
+ padding:15px;
+ margin-bottom:15px;
+ box-shadow:0 2px 6px rgba(0,0,0,.1);
+}
+.row{
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+ padding:10px 0;
+ border-bottom:1px solid #eee;
+}
+input[type=checkbox]{
+ width:28px;height:28px;
+ accent-color:var(--primary);
+}
+input,button{font-size:16px}
+input[type=text],input[type=tel],input[type=number]{
+ width:100%;padding:12px;margin-top:6px;
+ border-radius:8px;border:1px solid #ccc;
+}
+.btn{
+ width:100%;padding:14px;margin-top:10px;
+ border:none;border-radius:8px;
+ font-weight:bold;color:white;
+}
+.save{background:var(--green)}
+.sms{background:#ffd166;color:#333}
+.mail{background:#118ab2}
+</style>
+</head>
+
+<body>
+
+<div class="top">
+  <div class="total-line">
+    TOTAL : <span id="total">0.00</span> € —
+    RESTE : <span id="reste">0.00</span> €
+  </div>
+  <div class="bar">
+    <div class="bar-fill" id="barFill"></div>
+  </div>
+</div>
+
+<div class="container">
+
+<div class="card">
+<input id="nom" placeholder="Nom client">
+<input id="tel" placeholder="Téléphone">
+</div>
+
+<div class="card">
+<div class="row"><label>Ourlet</label><b>10€</b><input class="t" data-p="10" type="checkbox"></div>
+<div class="row"><label>Taille</label><b>10€</b><input class="t" data-p="10" type="checkbox"></div>
+<div class="row"><label>Zip</label><b>15€</b><input class="t" data-p="15" type="checkbox"></div>
+<div class="row"><label>Veste</label><b>35€</b><input class="t" data-p="35" type="checkbox"></div>
+</div>
+
+<div class="card">
+<div class="row"><label>Remise</label><input id="rem" type="number" value="0" style="width:80px"></div>
+<div class="row"><label>Acompte</label><input id="aco" type="number" value="0" style="width:80px"></div>
+
+<button class="btn save" onclick="save()">💾 ENREGISTRER</button>
+<button class="btn sms" onclick="sendSMS()">📱 SMS</button>
+<button class="btn mail" onclick="sendMail()">📧 MAIL</button>
+</div>
+
+</div>
+
+<script>
+const checks = document.querySelectorAll('.t');
+const totalEl = document.getElementById('total');
+const resteEl = document.getElementById('reste');
+const bar = document.getElementById('barFill');
+
+function calc(){
+ let total = 0;
+ checks.forEach(c=>{
+   if(c.checked) total += Number(c.dataset.p);
+ });
+
+ let rem = Number(document.getElementById('rem').value)||0;
+ let aco = Number(document.getElementById('aco').value)||0;
+ let reste = Math.max(0, total - rem - aco);
+
+ totalEl.textContent = total.toFixed(2);
+ resteEl.textContent = reste.toFixed(2);
+
+ let paid = total ? ((total-reste)/total)*100 : 0;
+ bar.style.width = paid + "%";
+}
+
+// 🔥 ÉCOUTEURS COMPATIBLES iOS
+checks.forEach(c=>c.addEventListener('change',calc));
+document.getElementById('rem').addEventListener('input',calc);
+document.getElementById('aco').addEventListener('input',calc);
+
+function save(){
+ if(!nom.value) return alert("Nom obligatoire");
+ alert("Commande enregistrée");
+ location.reload();
+}
+
+function sendSMS(){
+ if(!nom.value||!tel.value) return alert("Nom et téléphone requis");
+ let msg=`Bonjour ${nom.value}, reste à payer : ${resteEl.textContent} €. Merci.`;
+ location.href=`sms:${tel.value}?body=${encodeURIComponent(msg)}`;
+}
+
+function sendMail(){
+ let msg=`Bonjour ${nom.value}\nReste à payer : ${resteEl.textContent} €`;
+ location.href=`mailto:?subject=Reçu Thiflisth&body=${encodeURIComponent(msg)}`;
+}
+</script>
+
+</body>
+</html>
